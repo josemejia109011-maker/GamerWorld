@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GamerWorldAdán</title>
+  <style>
+    /* --- Estilos generales --- */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: linear-gradient(to bottom, #ff0000, #0000ff); color: #fff; min-height: 100vh; overflow-x: hidden; transition: background 1s, color 0.5s; position: relative; }
+    /* --- Fondo animado pixel gamer --- */
+    .pixel-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 20px 20px; animation: moveBg 10s linear infinite; }
+    @keyframes moveBg { from { background-position: 0 0; } to { background-position: 200px 200px; } }
+    header { text-align: center; padding: 20px; }
+    header h1 { font-size: 3rem; margin-bottom: 5px; }
+    header h2 { font-size: 1.2rem; font-style: italic; }
+    nav { height: 80px; display: flex; justify-content: center; align-items: center; margin: 20px 0; gap: 20px; }
+    .banner { width: 300px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 20px; display:flex; justify-content:center; align-items:center; font-weight:bold; font-size:1.1rem; letter-spacing:1px; }
+    /* --- Botón modo oscuro --- */
+    .theme-btn { background: #111; color: #fff; border: 2px solid #fff; border-radius: 15px; padding: 10px 20px; cursor: pointer; font-weight: bold; transition: background 0.3s, color 0.3s; }
+    .theme-btn:hover { background: #fff; color: #000; }
+    .filters { text-align: center; margin-bottom: 20px; }
+    select { padding: 8px; border-radius: 10px; border: none; font-weight: bold; margin: 0 10px; }
+    .games-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .game-card { background: rgba(0,0,0,0.6); border-radius: 15px; padding: 10px; width: 180px; cursor: pointer; text-align: center; transition: transform 0.2s, box-shadow 0.2s; }
+    .game-card:hover { transform: scale(1.05); box-shadow: 0 0 10px #fff; }
+    .game-card img { width: 160px; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; display:block; margin-left:auto; margin-right:auto; }
+    .game-card h3 { font-size: 1rem; margin-bottom: 5px; }
+    .game-card p { font-size: 0.9rem; margin-top: 5px; }
+    .add-cart { margin-top:8px; padding:6px 10px; border-radius:8px; border:none; background:#00a; color:#fff; cursor:pointer; font-weight:bold; }
+    /* --- Modal --- */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:1000; padding:20px; }
+    .modal-content { background: #111; padding: 20px; border-radius: 20px; text-align: center; max-width: 900px; width: 100%; display: flex; gap: 20px; align-items: center; justify-content: center; }
+    .modal-content img { width: 40%; max-width: 350px; height: 450px; object-fit: cover; border-radius: 10px; flex-shrink: 0; margin: 0 auto; display:block; }
+    .modal-info { flex: 1; color: #fff; text-align: center; }
+    .modal-info h3 { margin-bottom: 10px; font-size: 1.8rem; line-height: 1.2; }
+    .modal-info p { margin-bottom: 10px; font-size: 1.1rem; color:#ddd; }
+    .modal-info .close-row { margin-top: 12px; display:flex; justify-content:center; }
+    .close-btn, .catalog-btn, .assistant-btn { margin: 5px; padding: 10px 20px; background: red; border: none; border-radius: 10px; cursor: pointer; color: #fff; font-weight: bold; }
+    /* --- Carrito --- */
+    .cart-button { position: fixed; top: 20px; right: 20px; background: #000; color: #fff; padding: 10px 14px; border-radius: 12px; cursor:pointer; z-index: 1100; border: 2px solid #fff; }
+    .cart-panel { position: fixed; top: 70px; right: 20px; width: 320px; max-height: 70vh; overflow:auto; background: rgba(0,0,0,0.85); border-radius: 12px; padding: 12px; display:none; z-index:1100; }
+    .cart-item { display:flex; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+    .cart-item img { width:48px; height:60px; object-fit:cover; border-radius:6px; }
+    .cart-item .info { flex:1; font-size:0.9rem; }
+    .cart-item .remove { background:#800; border:none; color:#fff; padding:6px 8px; border-radius:8px; cursor:pointer; }
+    .cart-total { text-align:right; margin-top:8px; font-weight:bold; }
+    .checkout-btn { width:100%; margin-top:10px; padding:10px; border:none; border-radius:10px; background: #0a0; color:#fff; cursor:pointer; font-weight:bold; }
+    /* --- Checkout modal (realista) --- */
+    .checkout-form { display:flex; flex-direction:column; gap:8px; width:100%; max-width:420px; }
+    .checkout-form input { padding:8px; border-radius:8px; border:none; }
+    .small { display:flex; gap:8px; }
+    .assistant-container { position: fixed; bottom: 20px; right: 20px; display:flex; align-items:flex-end; gap:10px; flex-direction:column; }
+    .assistant { background: #222; padding: 15px; border-radius: 50%; cursor:pointer; width:80px; height:80px; display:flex; justify-content:center; align-items:center; font-size:2rem; }
+    .bubble { background:#fff; color:#000; padding:10px; border-radius:15px; max-width:220px; display:none; cursor:pointer; }
+    .assistant-panel { position: fixed; bottom: 120px; right: 20px; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 15px; display: none; flex-direction: column; gap: 10px; width: 250px; }
+    .assistant-panel input { padding:8px; border-radius:10px; border:none; width:100%; }
+    .assistant-panel button { padding:8px; border-radius:10px; border:none; background:#ff0000; color:#fff; cursor:pointer; font-weight:bold; }
+    /* --- Modo oscuro --- */
+    body.dark { background: linear-gradient(to bottom, #000000, #222); color: #eee; }
+    body.dark .banner { background: rgba(255,255,255,0.1); }
+    body.dark .game-card { background: rgba(255,255,255,0.1); }
+    @media (max-width:700px){
+  /* Modal contenido */
+  .modal-content { 
+    flex-direction: column; 
+    text-align: center; 
+    align-items: center; 
+  }
+  .modal-content img { 
+    width: 80%; 
+    height: auto; 
+    margin-bottom: 15px;
+  }
+  .modal-info .close-row { 
+    justify-content: center; 
+  }
+
+  /* Carrito */
+ .cart-button { 
+    top: 110px; 
+    right: 5px; /* antes era 10px, lo movemos un poquito a la izquierda */
+    padding: 8px 12px; 
+    font-size: 0.85rem; 
+}
+  .cart-panel { 
+    right: 10px; 
+    left: 10px; 
+    width: 95%; 
+    max-height: 55vh; 
+    top: 160px; 
+    padding: 10px;
+  }
+
+  /* Filtros: consola y género apilados */
+  .filters { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 10px; 
+    margin-bottom: 10px;
+  }
+  .filters label { 
+    width: 90%; 
+    display: flex;
+    justify-content: space-between;
+  }
+  .filters select { 
+    flex: 1; 
+    margin-left: 10px;
+  }
+
+  /* Assistant más pequeño y menos intrusivo */
+  .assistant { 
+    width: 50px; 
+    height: 50px; 
+    font-size: 1.3rem; 
+    padding: 8px; 
+  }
+  .bubble { 
+    max-width: 160px; 
+    font-size: 0.85rem; 
+    padding: 6px 8px; 
+  }
+
+  /* Tarjetas de juego: 2 por fila */
+  .games-container { 
+    gap: 10px; 
+  }
+  .game-card { 
+    width: 48%; 
+  }
+
+  /* Botón modo oscuro más pequeño */
+  .theme-btn { 
+    padding: 8px 14px; 
+    font-size: 0.9rem; 
+  }
+
+header h1 { 
+    font-size: 2.5rem; /* un poquito más pequeño para que entre todo */
+    word-break: break-word; /* evita que se corte al final */
+}
+
+}
+
+  </style>
+</head>
+<body>
+  <div class="pixel-bg"></div>
+  <header>
+    <h1>GamerWorldAdán</h1>
+    <h2>Un lugar, miles de historias</h2>
+  </header>
+  <nav>
+    <div class="banner">¡Bienvenido al mundo gamer!</div>
+    <button class="theme-btn" id="themeToggle">Modo oscuro</button>
+  </nav>
+
+  <div class="filters" id="filters">
+    <label>Consola: <select id="consoleFilter">
+      <option value="all">Todas</option>
+      <option value="PS4">Play 4</option>
+      <option value="PS5">Play 5</option>
+      <option value="NS1">Nintendo Switch 1</option>
+      <option value="NS2">Nintendo Switch 2</option>
+      <option value="XSS">Xbox Series S</option>
+      <option value="XSX">Xbox Series X</option>
+    </select></label>
+
+    <label>Género: <select id="genreFilter">
+      <option value="all">Todos</option>
+      <option value="Terror">Terror</option>
+      <option value="Aventura">Aventura</option>
+      <option value="Accion">Acción</option>
+      <option value="Deportes">Deportes</option>
+      <option value="Carreras">Carreras</option>
+      <option value="Plataformas">Plataformas</option>
+      <option value="RPG">RPG</option>
+    </select></label>
+  </div>
+
+  <div style="text-align:center; margin-bottom:20px;">
+    <button class="catalog-btn" id="resetCatalog">Volver al catálogo completo</button>
+  </div>
+
+  <div class="games-container" id="gamesContainer"></div>
+
+  <div class="modal" id="gameModal">
+    <div class="modal-content">
+      <img id="modalImage" src="" alt="Juego">
+      <div class="modal-info">
+        <h3 id="modalName"></h3>
+        <p id="modalGenre"></p>
+        <p id="modalPrice"></p>
+        <p id="modalAvailability"></p>
+        <p id="modalDescription"></p>
+        <div class="close-row">
+          <button class="add-cart" id="modalAddCart">Agregar al carrito</button>
+          <button class="close-btn" id="closeModal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrito -->
+  <button class="cart-button" id="cartButton">Carrito (0)</button>
+  <div class="cart-panel" id="cartPanel">
+    <h3>Tu carrito</h3>
+    <div id="cartItems"></div>
+    <div class="cart-total" id="cartTotal">Total: $0</div>
+    <button class="checkout-btn" id="checkoutBtn">Comprar</button>
+  </div>
+
+  <!-- Checkout modal (con selección de tarjetas reales) -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-content" style="flex-direction:column; max-width:520px;">
+      <h2>Pago seguro</h2>
+
+      <!-- Logos de tarjetas reales (desde Internet) -->
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:10px 0;">
+        <div class="card-option" data-card="Visa" style="padding:6px; border-radius:8px; background:#222; border:2px solid transparent; cursor:pointer;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg" alt="Visa" style="width:90px; height:36px; object-fit:contain;">
+        </div>
+        <div class="card-option" data-card="MasterCard" style="padding:6px; border-radius:8px; background:#222; border:2px solid transparent; cursor:pointer;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="MasterCard" style="width:90px; height:36px; object-fit:contain;">
+        </div>
+        <div class="card-option" data-card="PayPal" style="padding:6px; border-radius:8px; background:#222; border:2px solid transparent; cursor:pointer;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" style="width:90px; height:36px; object-fit:contain;">
+        </div>
+        <div class="card-option" data-card="American Express" style="padding:6px; border-radius:8px; background:#222; border:2px solid transparent; cursor:pointer;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/30/American_Express_logo.svg" alt="AmEx" style="width:90px; height:36px; object-fit:contain;">
+        </div>
+      </div>
+
+      <form id="checkoutForm" class="checkout-form">
+        <input type="text" id="cardName" placeholder="Nombre en la tarjeta" required>
+        <input type="text" id="cardNumber" placeholder="Número de tarjeta" required>
+        <div class="small">
+          <input type="text" id="exp" placeholder="MM/AA" required>
+          <input type="text" id="cvv" placeholder="CVV" required>
+        </div>
+        <input type="text" id="address" placeholder="Dirección (opcional)">
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="submit" class="checkout-btn">Pagar ahora</button>
+          <button type="button" class="close-btn" id="cancelCheckout">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="assistant-container">
+    <div class="bubble" id="bubble"></div>
+    <div class="assistant" id="assistant">🤖</div>
+  </div>
+
+  <div class="assistant-panel" id="assistantPanel">
+    <p id="assistantTitle"></p>
+    <input type="text" id="assistantInput" placeholder="">
+    <div style="display:flex; justify-content: space-between;">
+      <button id="assistantAccept">Aceptar</button>
+      <button id="assistantCancel">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // Datos originales
+    const games = [
+      {name:'Resident Evil 4 Remake', console:'PS4', genre:'Terror', price:60, image:'img/resident-evil-4-remake.jpeg', description:'Juego de terror con supervivencia en tercera persona.', availability:'Disponible'},
+      {name:'God of War', console:'PS4', genre:'Accion', price:50, image:'img/god-of-war.jpeg', description:'Aventura épica de Kratos.', availability:'Disponible'},
+      {name:'Red Dead Redemption 2', console:'PS4', genre:'Aventura', price:70, image:'img/red-dead-redemption-2.jpeg', description:'Western de acción y aventura.', availability:'Agotado'},
+      {name:'The Last of Us', console:'PS4', genre:'Aventura', price:65, image:'img/the-last-of-us.jpeg', description:'Sobrevivencia post-apocalíptica.', availability:'Disponible'},
+      {name:'Call of Duty Modern Warfare', console:'PS4', genre:'Accion', price:55, image:'img/call-of-duty-modern-warfare.jpeg', description:'Shooter militar moderno.', availability:'Disponible'},
+      {name:'Silent Hill 2 Remake', console:'PS5', genre:'Terror', price:70, image:'img/silent-hill-2-remake.jpeg', description:'Remake de terror psicológico.', availability:'Disponible'},
+      {name:'FC 26', console:'PS5', genre:'Deportes', price:60, image:'img/fc-26.jpeg', description:'Juego de fútbol realista.', availability:'Disponible'},
+      {name:'GTA 5', console:'PS5', genre:'Accion', price:50, image:'img/gta-5.jpeg', description:'Mundo abierto criminal.', availability:'Agotado'},
+      {name:'Spiderman 2', console:'PS5', genre:'Accion', price:65, image:'img/spiderman-2.jpeg', description:'Aventura de superhéroe.', availability:'Disponible'},
+      {name:'Minecraft', console:'PS5', genre:'Aventura', price:30, image:'img/minecraft.jpeg', description:'Construcción y aventuras.', availability:'Disponible'},
+      {name:'Mario Kart 8 Deluxe', console:'NS1', genre:'Carreras', price:55, image:'img/mario-kart-8-deluxe.jpeg', description:'Carreras con personajes de Mario.', availability:'Disponible'},
+      {name:'Super Mario Odyssey', console:'NS1', genre:'Plataformas', price:60, image:'img/super-mario-odyssey.jpeg', description:'Aventura de Mario en mundos diversos.', availability:'Disponible'},
+      {name:'Luigis Mansion 3', console:'NS1', genre:'Terror', price:50, image:'img/luigis-mansion-3.jpeg', description:'Luigi explora mansión encantada.', availability:'Agotado'},
+      {name:'Super Smash Bros Ultimate', console:'NS1', genre:'Accion', price:65, image:'img/super-smash-bros-ultimate.jpeg', description:'Combate de personajes icónicos.', availability:'Disponible'},
+      {name:'Super Mario Wonder', console:'NS1', genre:'Plataformas', price:60, image:'img/super-mario-wonder.jpeg', description:'Nueva aventura de Mario.', availability:'Disponible'},
+      {name:'Mario Kart World', console:'NS2', genre:'Carreras', price:55, image:'img/mario-kart-world.jpeg', description:'Carreras multijugador divertidas.', availability:'Disponible'},
+      {name:'Donkey Kong Bonanza', console:'NS2', genre:'Plataformas', price:50, image:'img/donkey-kong-bonanza.jpeg', description:'Aventura de Donkey Kong.', availability:'Disponible'},
+      {name:'The Legend of Zelda', console:'NS2', genre:'Aventura', price:70, image:'img/the-legend-of-zelda.jpeg', description:'Explora mundos mágicos.', availability:'Agotado'},
+      {name:'Metroid Prime 4 Beyond', console:'NS2', genre:'Accion', price:65, image:'img/metroid-prime-4-beyond.jpeg', description:'Aventura espacial de Samus.', availability:'Disponible'},
+      {name:'Hollow Knight Silksong', console:'NS2', genre:'Aventura', price:60, image:'img/hollow-knight-silksong.jpeg', description:'Explora cavernas misteriosas.', availability:'Disponible'},
+      {name:'Doom Eternal', console:'XSS', genre:'Accion', price:60, image:'img/doom-eternal.jpeg', description:'Shooter infernal.', availability:'Disponible'},
+      {name:'Halo Infinite', console:'XSS', genre:'Accion', price:70, image:'img/halo-infinite.jpeg', description:'Aventura espacial.', availability:'Disponible'},
+      {name:'Fallout 4', console:'XSS', genre:'RPG', price:50, image:'img/fallout-4.jpeg', description:'Mundo post-apocalíptico.', availability:'Agotado'},
+      {name:'Mortal Kombat Ultimate', console:'XSS', genre:'Accion', price:55, image:'img/mortal-kombat-ultimate.jpeg', description:'Combate brutal.', availability:'Disponible'},
+      {name:'Dead Island 2', console:'XSS', genre:'Terror', price:60, image:'img/dead-island-2.jpeg', description:'Zombis y acción.', availability:'Disponible'},
+      {name:'Call of Duty Cold War', console:'XSX', genre:'Accion', price:60, image:'img/call-of-duty-cold-war.jpeg', description:'Shooter bélico.', availability:'Disponible'},
+      {name:'Cuphead', console:'XSX', genre:'Plataformas', price:40, image:'img/cuphead.jpeg', description:'Plataformas retro con jefe final.', availability:'Disponible'},
+      {name:'The Witcher', console:'XSX', genre:'RPG', price:70, image:'img/the-witcher.jpeg', description:'Aventuras de Geralt.', availability:'Agotado'},
+      {name:'Stray', console:'XSX', genre:'Aventura', price:50, image:'img/stray.jpeg', description:'Explora como un gato.', availability:'Disponible'},
+      {name:'Cyberpunk 2077', console:'XSX', genre:'RPG', price:60, image:'img/cyberpunk-2077.jpeg', description:'Futuro distópico.', availability:'Disponible'}
+    ];
+
+    // Datos de la UI
+    const facts = [
+      'El primer videojuego fue creado en 1958.',
+      'Mario originalmente se llamaba Jumpman.',
+      'Pac-Man fue inspirado en una pizza.',
+      'Minecraft tiene más de 200 millones de copias vendidas.',
+      'El primer PlayStation salió en 1994.',
+      'Halo Infinite tomó 6 años en desarrollarse.',
+      'El personaje de Sonic estaba basado en un puercoespín.',
+      'Call of Duty tiene su propia serie de novelas.',
+      'El récord de mayor puntuación en Tetris es de 1.3 millones.',
+      'El E3 es la convención más grande de videojuegos del mundo.'
+    ];
+
+function gamerAlert(title, text){
+    const modalAlert = document.createElement('div');
+    modalAlert.style.position = 'fixed';
+    modalAlert.style.top = '50%';
+    modalAlert.style.left = '50%';
+    modalAlert.style.transform = 'translate(-50%,-50%)';
+    modalAlert.style.background = 'linear-gradient(135deg, #ff0000, #0000ff)';
+    modalAlert.style.color = '#fff';
+    modalAlert.style.padding = '30px';
+    modalAlert.style.borderRadius = '20px';
+    modalAlert.style.textAlign = 'center';
+    modalAlert.style.fontFamily = 'Arial, sans-serif';
+    modalAlert.style.zIndex = '2000';
+    modalAlert.style.boxShadow = '0 0 20px #0ff';
+    modalAlert.innerHTML = `<h2>${title}</h2><p style="margin-top:10px;">${text}</p><button style="margin-top:15px; padding:8px 16px; border:none; border-radius:10px; background:#0ff; color:#000; cursor:pointer;">Aceptar</button>`;
+    document.body.appendChild(modalAlert);
+    modalAlert.querySelector('button').addEventListener('click', ()=>{ modalAlert.remove(); });
+}
+    function speak(text){ if('speechSynthesis' in window){ const msg=new SpeechSynthesisUtterance(text); speechSynthesis.speak(msg);} }
+
+    const gamesContainer=document.getElementById('gamesContainer');
+
+    function displayGames(list){
+      gamesContainer.innerHTML='';
+      list.forEach((game, index)=>{
+        const div=document.createElement('div');
+        div.className='game-card';
+        div.innerHTML = `
+          <img src="${game.image}" alt="${game.name}">
+          <h3>${game.name}</h3>
+          <p>${game.genre}</p>
+          <button class="add-cart" data-index="${index}">Agregar al carrito</button>
+        `;
+        // eventos para abrir modal
+        div.querySelector('img').addEventListener('click',()=>openModal(game));
+        div.querySelector('h3').addEventListener('click',()=>openModal(game));
+        div.querySelector('.add-cart').addEventListener('click',(e)=>{ e.stopPropagation(); addToCart(index); });
+        gamesContainer.appendChild(div);
+      });
+    }
+
+    displayGames(games);
+
+    // Modal juego
+    const modal=document.getElementById('gameModal');
+    const modalName=document.getElementById('modalName');
+    const modalImage=document.getElementById('modalImage');
+    const modalGenre=document.getElementById('modalGenre');
+    const modalPrice=document.getElementById('modalPrice');
+    const modalAvailability=document.getElementById('modalAvailability');
+    const modalDescription=document.getElementById('modalDescription');
+    const closeModalBtn=document.getElementById('closeModal');
+    const modalAddCartBtn=document.getElementById('modalAddCart');
+    let currentModalGame = null;
+
+    function openModal(game){
+      currentModalGame = game;
+      modalName.textContent = game.name;
+      modalImage.src = game.image;
+      modalGenre.textContent = 'Género: ' + game.genre + ' | Consola: ' + game.console;
+      modalPrice.textContent = 'Precio: $' + game.price;
+      modalAvailability.textContent = 'Estado: ' + game.availability;
+      modalDescription.textContent = game.description;
+      modal.style.display = 'flex';
+    }
+
+    closeModalBtn.addEventListener('click',()=> modal.style.display='none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    // Filtros
+    const consoleFilter=document.getElementById('consoleFilter');
+    const genreFilter=document.getElementById('genreFilter');
+    function applyFilters(){
+      let filtered=games.slice();
+      const c=consoleFilter.value; const g=genreFilter.value;
+      if(c!=='all') filtered=filtered.filter(game=>game.console===c);
+      if(g!=='all') filtered=filtered.filter(game=>game.genre===g);
+      displayGames(filtered);
+    }
+    consoleFilter.addEventListener('change',applyFilters);
+    genreFilter.addEventListener('change',applyFilters);
+    document.getElementById('resetCatalog').addEventListener('click',()=>{ consoleFilter.value='all'; genreFilter.value='all'; displayGames(games); });
+
+    // Carrito básico
+    const cartButton = document.getElementById('cartButton');
+    const cartPanel = document.getElementById('cartPanel');
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartTotalDiv = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    let cart = JSON.parse(localStorage.getItem('gw_cart') || '[]');
+
+    function saveCart(){ localStorage.setItem('gw_cart', JSON.stringify(cart)); updateCartUI(); }
+
+    function addToCart(index){
+      const game = games[index];
+      if(game.availability && game.availability.toLowerCase().includes('agot')){ if(game.availability && game.availability.toLowerCase().includes('agot')){
+    gamerAlert('¡Ups!', 'Lo sentimos, este juego está agotado.');
+    return;
+}
+; return; }
+      const existing = cart.find(i => i.name === game.name);
+      if(existing) existing.qty++;
+      else cart.push({ name: game.name, price: game.price, image: game.image, qty: 1 });
+      saveCart();
+      speak(`${game.name} agregado al carrito`);
+    }
+
+    function removeFromCart(name){ cart = cart.filter(i => i.name !== name); saveCart(); }
+
+    function updateCartUI(){
+    cartItemsDiv.innerHTML = '';
+    let total = 0;
+    cart.forEach(item =>{
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+            <div style="display:flex; gap:10px; align-items:center; background:rgba(255,255,255,0.05); padding:8px; border-radius:10px; border:1px solid #0ff;">
+                <img src="${item.image}" alt="${item.name}" style="width:50px; height:60px; object-fit:cover; border-radius:5px;">
+                <div class="info" style="flex:1; color:#fff;">
+                    <strong>${item.name}</strong>
+                    <div>Cant: ${item.qty}</div>
+                    <div>$${(item.price*item.qty).toFixed(2)}</div>
+                </div>
+                <button class="remove" style="background:#800; border:none; color:#fff; padding:6px 10px; border-radius:8px; cursor:pointer;">Quitar</button>
+            </div>
+        `;
+        div.querySelector('.remove').addEventListener('click', ()=>{ removeFromCart(item.name); });
+        cartItemsDiv.appendChild(div);
+    });
+    cartTotalDiv.innerHTML = `<strong>Total: $${total.toFixed(2)}</strong>`;
+    cartButton.innerHTML = `🛒 Carrito (${cart.reduce((s,i)=>s+i.qty,0)})`;
+}
+
+
+    cartButton.addEventListener('click', ()=> { cartPanel.style.display = cartPanel.style.display === 'block' ? 'none' : 'block'; updateCartUI(); });
+    checkoutBtn.addEventListener('click', ()=>{
+    if(cart.length === 0){
+        gamerAlert('¡Eh!', 'Tu carrito está vacío'); 
+        return; 
+    } 
+    checkoutModal.style.display = 'flex'; 
+});
+
+
+    // Modal agregar desde modal
+    modalAddCartBtn.addEventListener('click', ()=>{ if(!currentModalGame) return; const idx = games.findIndex(g => g.name === currentModalGame.name); if(idx >= 0) addToCart(idx); modal.style.display = 'none'; });
+
+    // Checkout
+    const checkoutModal = document.getElementById('checkoutModal');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const cancelCheckout = document.getElementById('cancelCheckout');
+
+    // Integración de selección de tarjeta en el checkout modal
+    let selectedCard = null;
+    const cardOptionEls = Array.from(checkoutModal.querySelectorAll('.card-option'));
+    cardOptionEls.forEach(el=>{
+      el.addEventListener('click', ()=>{
+        // reset estilos
+        cardOptionEls.forEach(o => { o.style.border = '2px solid transparent'; o.style.boxShadow = 'none'; });
+        el.style.border = '2px solid #00ffff';
+        el.style.boxShadow = '0 0 12px #00ffff';
+        selectedCard = el.getAttribute('data-card');
+      });
+    });
+
+    checkoutForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('cardName').value.trim();
+      const number = document.getElementById('cardNumber').value.replace(/\s+/g,'');
+      const exp = document.getElementById('exp').value.trim();
+      const cvv = document.getElementById('cvv').value.trim();
+
+      if(!selectedCard){
+  gamerAlert('Oops!', 'Por favor, selecciona una tarjeta de pago 💳');
+  return;
+}
+if(name.length < 3 || number.length < 8 || exp.length < 3 || cvv.length < 3){
+  gamerAlert('Oops!', 'Completa todos los datos correctamente 📝');
+  return;
+}
+
+      speak('Procesando pago');
+      setTimeout(()=>{
+        const order = 'GWA-' + Math.random().toString(36).slice(2,9).toUpperCase();
+        setTimeout(()=>{
+    const order = 'GWA-' + Math.random().toString(36).slice(2,9).toUpperCase();
+    gamerAlert('¡Pago exitoso!', `Número de orden: ${order}<br>¡Gracias por tu compra!`);
+    cart = [];
+    saveCart();
+    checkoutModal.style.display = 'none';
+    document.getElementById('checkoutForm').reset();
+    cardOptionEls.forEach(o => { o.style.border = '2px solid transparent'; o.style.boxShadow = 'none'; });
+    selectedCard = null;
+}, 900);
+('Pago exitoso!\nNúmero de orden: ' + order + '\nGracias por tu compra');
+        cart = [];
+        saveCart();
+        checkoutModal.style.display = 'none';
+        document.getElementById('checkoutForm').reset();
+        // limpiar selección visual
+        cardOptionEls.forEach(o => { o.style.border = '2px solid transparent'; o.style.boxShadow = 'none'; });
+        selectedCard = null;
+      }, 900);
+    });
+
+    cancelCheckout.addEventListener('click', ()=>{ checkoutModal.style.display = 'none'; });
+    window.addEventListener('click', (e) => { if (e.target === checkoutModal) checkoutModal.style.display = 'none'; });
+
+    // Assistant y speak
+    const assistant=document.getElementById('assistant');
+    const bubble=document.getElementById('bubble');
+    const panel=document.getElementById('assistantPanel');
+    const assistantTitle=document.getElementById('assistantTitle');
+    const assistantInput=document.getElementById('assistantInput');
+    const assistantAccept=document.getElementById('assistantAccept');
+    const assistantCancel=document.getElementById('assistantCancel');
+    let mode = null; let factIndex = 0;
+    bubble.style.display = 'block';
+    bubble.textContent = '¡Hola! Presiona aquí para un dato curioso';
+    speak('Hola, bienvenido al GamerWorldAdán');
+    bubble.addEventListener('click', () => { bubble.textContent = facts[factIndex]; speak(facts[factIndex]); factIndex = (factIndex + 1) % facts.length; });
+
+    function showAssistant(modeName){ mode = modeName; panel.style.display = 'flex'; assistantTitle.textContent = mode === 'precio' ? 'Modo Precio' : 'Modo Recomendación'; assistantInput.value = ''; assistantInput.placeholder = mode === 'precio' ? 'Escribe el nombre del juego' : 'Escribe el género'; speak(mode === 'precio' ? 'Modo precio activado' : 'Modo recomendación activado'); }
+
+    assistant.addEventListener('click', () => { const choice = prompt('Escribe "precio" para modo precio o "recomendaciones" para modo recomendación (Cancelar para salir)'); if(!choice) return; if(choice.toLowerCase() === 'precio') showAssistant('precio'); else if(choice.toLowerCase() === 'recomendaciones') showAssistant('recomendacion'); else alert('Acción no válida'); });
+
+   assistantAccept.addEventListener('click', () => {
+  const val = assistantInput.value.trim(); if(!val) return;
+  if(mode === 'precio'){
+    const game = games.find(g => g.name.toLowerCase() === val.toLowerCase());
+    if(game) openModal(game);
+    else gamerAlert('Ups...', 'No encontramos ese juego 😢');
+  } else if(mode === 'recomendacion'){
+    const recs = games.filter(g => g.genre.toLowerCase() === val.toLowerCase());
+    if(recs.length) displayGames(recs);
+    else gamerAlert('Ups...', 'No tenemos recomendaciones para ese género 😢');
+  }
+  assistantInput.value = '';
+});
+
+    assistantCancel.addEventListener('click', () => { mode = null; panel.style.display = 'none'; });
+
+// Modo oscuro (solo corrige emojis)
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.innerHTML = '🌙 Modo oscuro'; // aparece desde el inicio
+
+themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    if(document.body.classList.contains('dark')){
+        themeToggle.innerHTML = '☀️ Modo claro';
+    } else {
+        themeToggle.innerHTML = '🌙 Modo oscuro';
+    }
+});
+
+    // Inicializar carrito UI
+    updateCartUI();
+  </script>
+</body>
+</html>
